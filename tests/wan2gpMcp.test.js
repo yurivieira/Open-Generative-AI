@@ -119,3 +119,10 @@ test('uploadImage PUTs bytes to the one-time URL and returns the media id', asyn
     assert.equal(mediaId, 'visual:up1');
     assert.deepEqual(calls.at(-1), { upload: 'http://gpu:7866/wangp_api/gallery/upload/tok', bytes: 3 });
 });
+
+test('rejects transfer URLs that point to another server', async () => {
+    const { fetchImpl } = fakeServer({
+        wangp_create_gallery_download: () => ({ download_url: 'http://other:7866/private', filename: 'out.mp4' }),
+    });
+    await assert.rejects(createMcpClient('http://gpu:7866', { fetchImpl }).download('visual:abc'), /different server/);
+});

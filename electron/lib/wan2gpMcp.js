@@ -126,7 +126,9 @@ function createMcpClient(url, { fetchImpl = fetch } = {}) {
     }
 
     function transferUrl(relative) {
-        return new URL(relative, endpoint).toString();
+        const target = new URL(relative, endpoint);
+        if (target.origin !== new URL(endpoint).origin) throw new Error('Wan2GP returned a transfer URL on a different server');
+        return target.toString();
     }
 
     async function uploadImage({ name, bytes, mime }) {

@@ -1,9 +1,46 @@
 services:
   open-generative-ai:
+    image: open-generative-ai-web:wan2gp
     build: .
-    container_name: open-generative-ai
     ports:
-      - "3001:3000"
+      - "${BIND_ADDRESS:-127.0.0.1}:${APP_PORT:-3001}:3000"
     environment:
-      - NODE_ENV=production
+      NODE_ENV: production
+      WAN2GP_MCP_URL: http://wan2gp:7866/mcp
+      WAN2GP_OUTPUT_DIR: /data/output
+    volumes:
+      - local-output:/data/output
     restart: unless-stopped
+
+  wan2gp:
+    image: open-generative-ai-wan2gp:58c475d3
+    build:
+      context: https://github.com/deepbeepmeep/WanGP.git#58c475d3f6b97bc7d1cc31c12b58a9091423954c
+      args:
+        CUDA_ARCHITECTURES: "${CUDA_ARCHITECTURES:-8.9}"
+    gpus: all
+    environment:
+      HOME: /data/home
+      HF_HOME: /data/home/.cache/huggingface
+      PYTHONUNBUFFERED: "1"
+      SDL_AUDIODRIVER: dummy
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        mkdir -p /data/home
+        if [ ! -d /data/app/.git ]; then
+          git clone https://github.com/deepbeepmeep/WanGP.git /data/app
+          git -C /data/app checkout 58c475d3f6b97bc7d1cc31c12b58a9091423954c
+        fi
+        test "$(git -C /data/app rev-parse HEAD)" = 58c475d3f6b97bc7d1cc31c12b58a9091423954c || { echo 'Unexpected WanGP revision in persistent volume'; exit 1; }
+        cd /data/app
+        exec python3 wgp.py --mcp --mcp-api-version 1 --mcp-transport streamable-http --mcp-host 0.0.0.0 --mcp-port 7866 --profile 4
+    volumes:
+      - wan2gp-data:/data
+    restart: unless-stopped
+
+volumes:
+  wan2gp-data:
+    name: open-generative-ai-wan2gp-data
+  local-output:
+    name: open-generative-ai-local-output

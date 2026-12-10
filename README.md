@@ -182,7 +182,11 @@ Open Generative AI is a free, open-source AI image, video, cinema, and lip sync 
 
 For a deep dive into the technical architecture and the philosophy behind the "Infinite Budget" cinema workflow, see our [comprehensive guide and roadmap](https://medium.com/@anilmatcha/).
 
-## ⚡ Local Model Inference (Desktop App Only)
+## ⚡ Local Model Inference
+
+The Docker deployment also includes a Wan2GP local studio at `/local`, with
+NVIDIA GPU support. See [the Docker Wan2GP guide](docs/wan2gp-docker.md).
+The desktop-specific engines and settings are described below.
 
 The desktop app supports **two independent local engines**. Pick whichever fits the machine you actually run on:
 
@@ -262,7 +266,8 @@ Then switch **Video Studio** to **⚡ Local** and pick a model. Models your Wan2
 
 > **Why the remote option?** Wan2GP's runtime (Sage attention, flash-attn, AWQ/GGUF kernels) is CUDA/ROCm-only — there is no MPS / Apple Silicon path. The MCP server lets a Mac-only user keep the desktop app while offloading inference to a Linux/Windows GPU box, a gaming PC on the LAN, or a rented RunPod/vast.ai instance.
 
-> **Local inference is only available in the desktop app.** The hosted web version always uses cloud APIs.
+> This fork also provides a Docker-based Wan2GP studio at `/local`. The sd.cpp
+> integration and desktop settings described here remain desktop-only.
 
 ### Hardware Notes
 
@@ -483,7 +488,7 @@ Pick the entry point that matches your goal:
 
 ```bash
 # Clone the repository (with submodules — required for the workflow + agent packages)
-git clone --recurse-submodules https://github.com/Anil-matcha/Open-Generative-AI.git
+git clone --recurse-submodules https://github.com/yurivieira/Open-Generative-AI.git
 cd Open-Generative-AI
 
 # If you already cloned without --recurse-submodules, run this once:
@@ -524,7 +529,9 @@ cd Open-Generative-AI
 docker compose up --build
 ```
 
-The app is then at http://localhost:3001. To use another port, change the first number under `ports` in `docker-compose.yml`.
+The app is then at http://localhost:3001. The Compose configuration also builds
+Wan2GP and requires an NVIDIA GPU. Set `APP_PORT` to use another port; see the
+[Wan2GP Docker guide](docs/wan2gp-docker.md) for persistent data and setup.
 
 ### Desktop App Build
 

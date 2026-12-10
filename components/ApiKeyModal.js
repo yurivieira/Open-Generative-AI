@@ -51,6 +51,7 @@ export default function ApiKeyModal({ onSave, onClose, overlay = false, title, s
           </p>
         </div>
 
+        {!overlay && <a href="/local" className="block text-center mb-6 text-sm text-[#22d3ee] hover:underline">Usar IA local com Wan2GP sem chave de API</a>}
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <label className="block text-xs font-bold text-white/30 ml-1">

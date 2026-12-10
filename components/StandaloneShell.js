@@ -978,6 +978,7 @@ export default function StandaloneShell({ locale = 'en' }) {
 
         {/* Studio Content */}
         <div className="flex-1 min-h-0 h-full relative overflow-hidden bg-[#030303]">
+        {(activeTab === 'image' || activeTab === 'video') && <a href="/local" className="absolute z-50 right-5 bottom-5 rounded-lg bg-cyan-400 px-4 py-2 text-sm font-bold text-black shadow-lg">IA local · Wan2GP</a>}
         <div className={activeTab === 'image' ? "h-full w-full" : "hidden"}>
           <ImageStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('image')} onGenerationEnd={makeGenerationEndCallback('image')} onGenerationComplete={makeSuccessCallback('image')} onGenerationError={makeErrorCallback('image')} />
         </div>
